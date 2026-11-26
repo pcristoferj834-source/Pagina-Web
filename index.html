@@ -1,0 +1,962 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Acceso al Contenido y Cuestionario</title>
+    <!-- Tailwind CSS para el cuestionario -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f7f6;
+        }
+
+        /* Pantalla de inicio de sesión y registro */
+        #login-container {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: #ffffff;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+            width: 90%;
+            max-width: 360px;
+            text-align: center;
+            z-index: 100;
+        }
+
+        #login-container h2 {
+            margin-bottom: 20px;
+            color: #333;
+            font-size: 22px;
+            font-weight: bold;
+        }
+
+        .input-group {
+            margin-bottom: 15px;
+            text-align: left;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-size: 14px;
+            color: #666;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: #00c4cc;
+        }
+
+        .btn-login {
+            width: 100%;
+            padding: 10px;
+            background-color: #00c4cc;
+            border: none;
+            color: white;
+            font-size: 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background 0.3s;
+        }
+
+        .btn-login:hover {
+            background-color: #009baf;
+        }
+
+        .btn-register {
+            background-color: #10b981;
+        }
+
+        .btn-register:hover {
+            background-color: #059669;
+        }
+
+        .toggle-auth {
+            margin-top: 15px;
+            font-size: 13px;
+            color: #555;
+        }
+
+        .toggle-auth a {
+            color: #009baf;
+            font-weight: bold;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .toggle-auth a:hover {
+            text-decoration: underline;
+        }
+
+        .auth-msg {
+            font-size: 13px;
+            margin-top: 10px;
+            display: none;
+        }
+
+        .msg-error {
+            color: #ff4d4d;
+        }
+
+        .msg-success {
+            color: #10b981;
+            font-weight: 600;
+        }
+
+        /* Recuadro flotante de Éxito */
+        #success-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(0,0,0,0.5);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 25px 40px;
+            border-radius: 10px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            animation: fadeIn 0.3s ease-in-out;
+        }
+
+        .modal-content h3 {
+            color: #28a745;
+            margin-bottom: 10px;
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        /* Contenedor Principal (Oculto al inicio) */
+        #content-container {
+            display: none;
+            width: 100vw;
+            height: 100vh;
+            background: #f8fafc;
+            flex-direction: column;
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: 50;
+        }
+
+        /* Barra superior */
+        .top-bar {
+            height: 50px;
+            background: #1e293b;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 15px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+            z-index: 60;
+            flex-shrink: 0;
+        }
+
+        .nav-tabs {
+            display: flex;
+            gap: 10px;
+        }
+
+        .tab-btn {
+            background: rgba(255,255,255,0.1);
+            color: #cbd5e1;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .tab-btn:hover {
+            background: rgba(255,255,255,0.2);
+            color: #ffffff;
+        }
+
+        .tab-btn.active {
+            background: #00c4cc;
+            color: #ffffff;
+        }
+
+        .user-controls {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .user-badge {
+            color: #e2e8f0;
+            font-size: 13px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-logout {
+            background: #ef4444;
+            color: white;
+            border: none;
+            padding: 6px 14px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: bold;
+            transition: background 0.2s;
+        }
+
+        .btn-logout:hover {
+            background: #dc2626;
+        }
+
+        /* ÁREA DE CONTENIDO */
+        .views-wrapper {
+            position: relative;
+            flex: 1;
+            width: 100%;
+            height: calc(100vh - 50px);
+            overflow: hidden;
+        }
+
+        .view-section {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: none;
+        }
+
+        .view-section.active-view {
+            display: flex !important;
+            flex-direction: column;
+        }
+
+        .iframe-wrapper {
+            width: 100%;
+            height: 100%;
+        }
+
+        .iframe-wrapper iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.9); }
+            to { opacity: 1; transform: scale(1); }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Contenedor de Acceso (Login y Registro) -->
+    <div id="login-container">
+        
+        <!-- VISTA INICIO DE SESIÓN -->
+        <div id="login-box">
+            <h2>Iniciar Sesión</h2>
+            <div class="input-group">
+                <label for="username">Nombre de usuario</label>
+                <input type="text" id="username" placeholder="Ingresa tu usuario">
+            </div>
+            <div class="input-group">
+                <label for="password">Contraseña</label>
+                <input type="password" id="password" placeholder="Ingresa tu contraseña" onkeypress="if(event.key === 'Enter') verificarLogin()">
+            </div>
+            <button class="btn-login" onclick="verificarLogin()">Acceder</button>
+            <div id="error-msg" class="auth-msg msg-error">Usuario o contraseña incorrectos.</div>
+            
+            <div class="toggle-auth">
+                ¿No tienes una cuenta? <a onclick="mostrarRegistro()">Regístrate aquí</a>
+            </div>
+        </div>
+
+        <!-- VISTA REGISTRO DE USUARIO -->
+        <div id="register-box" style="display: none;">
+            <h2>Crear Cuenta</h2>
+            <div class="input-group">
+                <label for="reg-username">Nombre de usuario</label>
+                <input type="text" id="reg-username" placeholder="Elige un nombre de usuario">
+            </div>
+            <div class="input-group">
+                <label for="reg-apellido">Apellido</label>
+                <input type="text" id="reg-apellido" placeholder="Ingresa tu apellido">
+            </div>
+            <div class="input-group">
+                <label for="reg-password">Contraseña</label>
+                <input type="password" id="reg-password" placeholder="Crea una contraseña" onkeypress="if(event.key === 'Enter') registrarUsuario()">
+            </div>
+            <button class="btn-login btn-register" onclick="registrarUsuario()">Registrarse</button>
+            <div id="reg-msg" class="auth-msg"></div>
+
+            <div class="toggle-auth">
+                ¿Ya tienes cuenta? <a onclick="mostrarLogin()">Inicia sesión</a>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Recuadro flotante de Éxito -->
+    <div id="success-modal">
+        <div class="modal-content">
+            <h3><i class="fas fa-check-circle"></i> ¡Has accedido correctamente!</h3>
+            <p id="welcome-text">Cargando contenido...</p>
+        </div>
+    </div>
+
+    <!-- Contenedor Principal (Oculto al inicio) -->
+    <div id="content-container">
+        <!-- Barra Superior con Pestañas -->
+        <div class="top-bar">
+            <div class="nav-tabs">
+                <button class="tab-btn active" id="btn-tab-canva" onclick="switchTab('canva')">
+                    <i class="fas fa-palette"></i> Presentación Canva
+                </button>
+                <button class="tab-btn" id="btn-tab-quiz" onclick="switchTab('quiz')">
+                    <i class="fas fa-question-circle"></i> Cuestionario (15 Preguntas)
+                </button>
+            </div>
+            <div class="user-controls">
+                <span class="user-badge hidden sm:flex" id="active-user-display">
+                    <i class="fas fa-user-circle"></i> <span>Usuario</span>
+                </span>
+                <button class="btn-logout" onclick="cerrarSesion()">
+                    <i class="fas fa-sign-out-alt"></i> Cerrar sesión
+                </button>
+            </div>
+        </div>
+
+        <!-- Vistas Independientes -->
+        <div class="views-wrapper">
+            
+            <!-- VISTA 1: Exclusiva Presentación Canva -->
+            <div id="view-canva" class="view-section active-view">
+                <div class="iframe-wrapper">
+                    <iframe loading="lazy" src="https://www.canva.com/design/DAHR8BBF-KA/HyXC9A7wFZGJjX6uT_fNLA/view?embed" allowfullscreen="allowfullscreen" allow="fullscreen"></iframe>
+                </div>
+            </div>
+
+            <!-- VISTA 2: Exclusiva Cuestionario -->
+            <div id="view-quiz" class="view-section bg-slate-100 p-3 sm:p-6 overflow-y-auto items-center justify-start sm:justify-center">
+                <div class="w-full max-w-3xl bg-white rounded-2xl shadow-xl border border-slate-200 overflow-hidden my-auto flex flex-col">
+                    
+                    <!-- Encabezado del Quiz -->
+                    <div class="bg-gradient-to-r from-emerald-600 to-teal-700 p-4 sm:p-5 text-white relative flex-shrink-0">
+                        <div class="flex justify-between items-center mb-1.5">
+                            <span class="text-[10px] sm:text-xs uppercase tracking-widest font-semibold bg-emerald-800/60 px-2.5 py-0.5 rounded-full border border-emerald-400/30">
+                                Cuestionario Interactivo
+                            </span>
+                            <div id="timer-badge" class="flex items-center gap-1.5 bg-slate-900/40 px-2.5 py-0.5 rounded-full text-xs sm:text-sm font-mono border border-white/20">
+                                <i class="fas fa-clock text-emerald-300"></i>
+                                <span id="time-display">00:00</span>
+                            </div>
+                        </div>
+                        <h1 class="text-lg sm:text-2xl font-bold">Colores, Diseño Web y Medio Ambiente</h1>
+                        <p class="text-emerald-100 text-xs sm:text-sm mt-0.5">Demuestra tus conocimientos respondiendo estas 15 preguntas.</p>
+                    </div>
+
+                    <!-- Barra de Progreso -->
+                    <div class="bg-slate-200 h-1.5 w-full flex-shrink-0">
+                        <div id="progress-bar" class="bg-emerald-500 h-1.5 transition-all duration-300" style="width: 0%"></div>
+                    </div>
+
+                    <!-- Cuerpo del Cuestionario -->
+                    <div class="p-4 sm:p-6 flex-1 overflow-y-auto">
+                        
+                        <!-- Pantalla Inicial del Cuestionario -->
+                        <div id="quiz-start" class="text-center py-6">
+                            <div class="w-16 h-16 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto mb-4 text-2xl">
+                                <i class="fas fa-leaf"></i>
+                            </div>
+                            <h2 class="text-xl font-bold text-slate-800 mb-2">¿Listo para comenzar?</h2>
+                            <p class="text-slate-600 mb-6 max-w-md mx-auto text-sm">
+                                Este cuestionario contiene 15 preguntas divididas entre teoría del color/diseño web y buenas prácticas de cuidado del medio ambiente.
+                            </p>
+                            <button onclick="startQuiz()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 px-8 rounded-xl shadow-lg hover:shadow-emerald-500/25 transition-all transform hover:-translate-y-0.5 cursor-pointer">
+                                Comenzar Cuestionario
+                            </button>
+                        </div>
+
+                        <!-- Contenedor de Preguntas -->
+                        <div id="quiz-body" class="hidden flex flex-col">
+                            <div class="flex justify-between items-center mb-2 text-xs font-semibold text-slate-500">
+                                <span id="question-counter">Pregunta 1 de 15</span>
+                                <span id="category-badge" class="bg-slate-100 text-slate-700 px-2 py-0.5 rounded-md">Categoría</span>
+                            </div>
+
+                            <h3 id="question-text" class="text-base sm:text-lg font-bold text-slate-800 mb-4">
+                                Texto de la pregunta...
+                            </h3>
+
+                            <!-- Opciones de Respuesta -->
+                            <div id="options-container" class="space-y-2.5 mb-4">
+                                <!-- Se generan dinámicamente -->
+                            </div>
+
+                            <!-- Retroalimentación / Explicación -->
+                            <div id="feedback-box" class="hidden p-3.5 rounded-xl mb-4 text-xs sm:text-sm">
+                                <div class="font-bold mb-1 flex items-center gap-2" id="feedback-title"></div>
+                                <div id="feedback-text" class="text-slate-700"></div>
+                            </div>
+
+                            <!-- Botón Siguiente -->
+                            <div class="flex justify-end pt-3 border-t border-slate-100 mt-auto">
+                                <button id="next-btn" onclick="nextQuestion()" disabled class="w-full sm:w-auto bg-slate-200 text-slate-400 font-bold py-2.5 px-6 rounded-xl cursor-not-allowed transition-all text-center flex items-center justify-center gap-2 text-sm">
+                                    <span>Siguiente Pregunta</span>
+                                    <i class="fas fa-arrow-right"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Pantalla de Resultados -->
+                        <div id="quiz-results" class="hidden text-center py-6">
+                            <div class="w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-4 text-3xl shadow-inner" id="result-icon-bg">
+                                <i id="result-icon" class="fas fa-trophy"></i>
+                            </div>
+                            <h2 class="text-2xl font-bold text-slate-800 mb-1" id="result-title">¡Cuestionario Completado!</h2>
+                            <p class="text-slate-500 text-sm mb-6" id="result-subtitle">Has finalizado las 15 preguntas.</p>
+
+                            <!-- Tarjetas de Estadísticas -->
+                            <div class="grid grid-cols-3 gap-3 max-w-md mx-auto mb-6">
+                                <div class="bg-slate-50 p-3 rounded-xl border border-slate-200">
+                                    <div class="text-xs text-slate-500 font-medium">Puntuación</div>
+                                    <div class="text-xl font-bold text-slate-800" id="score-text">0/15</div>
+                                </div>
+                                <div class="bg-slate-50 p-3 rounded-xl border border-slate-200">
+                                    <div class="text-xs text-slate-500 font-medium">Efectividad</div>
+                                    <div class="text-xl font-bold text-emerald-600" id="percentage-text">0%</div>
+                                </div>
+                                <div class="bg-slate-50 p-3 rounded-xl border border-slate-200">
+                                    <div class="text-xs text-slate-500 font-medium">Tiempo</div>
+                                    <div class="text-xl font-bold text-slate-800" id="time-taken-text">00:00</div>
+                                </div>
+                            </div>
+
+                            <button onclick="resetQuiz()" class="bg-slate-800 hover:bg-slate-900 text-white font-bold py-3 px-8 rounded-xl transition-all shadow-md cursor-pointer">
+                                <i class="fas fa-redo ml-1 mr-2"></i> Reintentar Cuestionario
+                            </button>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        // --- CONEXIÓN CON EL BACKEND (SQL SERVER) ---
+
+        // Cambiar a formulario de Registro
+        function mostrarRegistro() {
+            document.getElementById("login-box").style.display = "none";
+            document.getElementById("register-box").style.display = "block";
+            document.getElementById("error-msg").style.display = "none";
+            document.getElementById("reg-msg").style.display = "none";
+            document.getElementById("reg-username").value = "";
+            document.getElementById("reg-apellido").value = "";
+            document.getElementById("reg-password").value = "";
+        }
+
+        // Cambiar a formulario de Inicio de Sesión
+        function mostrarLogin() {
+            document.getElementById("register-box").style.display = "none";
+            document.getElementById("login-box").style.display = "block";
+            document.getElementById("error-msg").style.display = "none";
+            document.getElementById("reg-msg").style.display = "none";
+        }
+
+        // Registrar un nuevo usuario en la Base de Datos
+        async function registrarUsuario() {
+            const nuevoUsuario = document.getElementById("reg-username").value.trim();
+            const nuevoApellido = document.getElementById("reg-apellido").value.trim();
+            const nuevaPassword = document.getElementById("reg-password").value.trim();
+            const regMsg = document.getElementById("reg-msg");
+
+            if (nuevoUsuario === "" || nuevoApellido === "" || nuevaPassword === "") {
+                regMsg.textContent = "Por favor, completa todos los campos.";
+                regMsg.className = "auth-msg msg-error";
+                regMsg.style.display = "block";
+                return;
+            }
+
+            try {
+                const response = await fetch('/api/registro', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ usuario: nuevoUsuario, apellido: nuevoApellido, password: nuevaPassword })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    regMsg.textContent = "¡Registro exitoso! Redirigiendo...";
+                    regMsg.className = "auth-msg msg-success";
+                    regMsg.style.display = "block";
+
+                    setTimeout(() => {
+                        mostrarLogin();
+                        document.getElementById("username").value = nuevoUsuario;
+                        document.getElementById("password").focus();
+                    }, 1200);
+                } else {
+                    regMsg.textContent = data.error || "El usuario ya existe o hubo un error.";
+                    regMsg.className = "auth-msg msg-error";
+                    regMsg.style.display = "block";
+                }
+            } catch (err) {
+                regMsg.textContent = "No se pudo conectar con el servidor.";
+                regMsg.className = "auth-msg msg-error";
+                regMsg.style.display = "block";
+            }
+        }
+
+        // Verificar Inicio de Sesión con la Base de Datos
+        async function verificarLogin() {
+            const userVal = document.getElementById("username").value.trim();
+            const passVal = document.getElementById("password").value.trim();
+            const errorMsg = document.getElementById("error-msg");
+            const successModal = document.getElementById("success-modal");
+            const loginContainer = document.getElementById("login-container");
+            const contentContainer = document.getElementById("content-container");
+
+            try {
+                const response = await fetch('/api/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ usuario: userVal, password: passVal })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    errorMsg.style.display = "none";
+                    document.getElementById("welcome-text").innerText = `Bienvenido, ${data.usuario}. Cargando contenido...`;
+                    document.querySelector("#active-user-display span").innerText = data.usuario;
+                    successModal.style.display = "flex";
+
+                    setTimeout(() => {
+                        successModal.style.display = "none";
+                        loginContainer.style.display = "none";
+                        contentContainer.style.display = "flex";
+                    }, 1000);
+                } else {
+                    errorMsg.innerText = data.error || "Usuario o contraseña incorrectos.";
+                    errorMsg.style.display = "block";
+                }
+            } catch (err) {
+                errorMsg.innerText = "Error de conexión con el servidor backend.";
+                errorMsg.style.display = "block";
+            }
+        }
+
+        function cerrarSesion() {
+            document.getElementById("content-container").style.display = "none";
+            document.getElementById("login-container").style.display = "block";
+            mostrarLogin();
+            document.getElementById("username").value = "";
+            document.getElementById("password").value = "";
+            resetQuiz();
+            switchTab('canva');
+        }
+
+        function switchTab(tab) {
+            const btnCanva = document.getElementById('btn-tab-canva');
+            const btnQuiz = document.getElementById('btn-tab-quiz');
+            const viewCanva = document.getElementById('view-canva');
+            const viewQuiz = document.getElementById('view-quiz');
+
+            if (tab === 'canva') {
+                btnCanva.classList.add('active');
+                btnQuiz.classList.remove('active');
+                viewCanva.classList.add('active-view');
+                viewQuiz.classList.remove('active-view');
+            } else {
+                btnQuiz.classList.add('active');
+                btnCanva.classList.remove('active');
+                viewQuiz.classList.add('active-view');
+                viewCanva.classList.remove('active-view');
+            }
+        }
+
+        // --- PREGUNTAS DEL CUESTIONARIO ---
+        const questions = [
+            {
+                category: "Teoría del Color",
+                question: "¿Cuáles son los colores primarios en el modelo aditivo luz (RGB)?",
+                options: [
+                    "Rojo, Amarillo y Azul",
+                    "Rojo, Verde y Azul",
+                    "Cian, Magenta y Amarillo",
+                    "Blanco, Negro y Gris"
+                ],
+                correct: 1,
+                explanation: "El modelo RGB (Red, Green, Blue) es aditivo y se utiliza en pantallas de computadoras, teléfonos y televisores."
+            },
+            {
+                category: "Medio Ambiente",
+                question: "¿Qué es la huella de carbono?",
+                options: [
+                    "La cantidad de basura plástica que genera una persona al año",
+                    "La totalidad de gases de efecto invernadero emitidos por un individuo, organización o producto",
+                    "El rastro que dejan los autos en el asfalto",
+                    "Un certificado ambiental que otorgan los gobiernos"
+                ],
+                correct: 1,
+                explanation: "La huella de carbono mide la masa de CO2 equivalente producida por actividades humanas."
+            },
+            {
+                category: "Diseño Web",
+                question: "¿Qué combinación de color ofrece la mejor legibilidad para personas con baja visión?",
+                options: [
+                    "Texto gris claro sobre fondo blanco",
+                    "Texto amarillo sobre fondo verde claro",
+                    "Alto contraste, como texto negro sobre fondo blanco o viceversa",
+                    "Texto azul oscuro sobre fondo negro"
+                ],
+                correct: 2,
+                explanation: "Las pautas de accesibilidad web (WCAG) recomiendan un alto contraste para garantizar la lectura accesible."
+            },
+            {
+                category: "Medio Ambiente",
+                question: "¿A qué se refiere el término 'Desarrollo Sostenible'?",
+                options: [
+                    "Aumentar la producción industrial sin usar tecnología",
+                    "Satisfacer las necesidades del presente sin comprometer la capacidad de las futuras generaciones",
+                    "Reciclar únicamente papel y cartón",
+                    "Detener completamente el uso de energía eléctrica"
+                ],
+                correct: 1,
+                explanation: "Definido en el Informe Brundtland (1987), busca equilibrar aspectos económicos, sociales y ambientales."
+            },
+            {
+                category: "Teoría del Color",
+                question: "¿Qué sensaciones transmiten principalmente los colores fríos como el azul y el verde?",
+                options: [
+                    "Energía, calor y peligro",
+                    "Calma, serenidad, frescura y naturaleza",
+                    "Hambre, dinamismo y agresividad",
+                    "Misterio y lujo exclusivo"
+                ],
+                correct: 1,
+                explanation: "Los tonos fríos evocan elementos naturales como el agua, el hielo y la vegetación, transmitiendo tranquilidad."
+            },
+            {
+                category: "Medio Ambiente",
+                question: "¿Cuál de los siguientes materiales tarda más tiempo en degradarse en la naturaleza?",
+                options: [
+                    "Cáscara de plátano",
+                    "Papel periódico",
+                    "Botella de plástico (PET)",
+                    "Camiseta de algodón"
+                ],
+                correct: 2,
+                explanation: "Una botella de plástico PET puede tardar hasta 450 a 500 años en descomponerse por completo."
+            },
+            {
+                category: "Diseño Web",
+                question: "¿Qué significa el código de color Hexadecimal `#FFFFFF`?",
+                options: [
+                    "Color Negro puro",
+                    "Color Verde esmeralda",
+                    "Color Blanco puro",
+                    "Transparente"
+                ],
+                correct: 2,
+                explanation: "En la notación Hexadecimal RGB, `#FFFFFF` representa la máxima intensidad de Rojo, Verde y Azul (Blanco)."
+            },
+            {
+                category: "Medio Ambiente",
+                question: "¿Qué es la regla de las 3 R en ecología?",
+                options: [
+                    "Reutilizar, Reparar, Rechazar",
+                    "Reducir, Reutilizar, Reciclar",
+                    "Recolectar, Reforestar, Renovar",
+                    "Regar, Repartir, Rescatar"
+                ],
+                correct: 1,
+                explanation: "Reducir el consumo, Reutilizar objetos y Reciclar materiales son la base del consumo responsable."
+            },
+            {
+                category: "Teoría del Color",
+                question: "¿Qué son los colores complementarios en el círculo cromático?",
+                options: [
+                    "Colores que están uno al lado del otro",
+                    "Colores opuestos directamente en el círculo cromático",
+                    "Diferentes sombras de un mismo tono",
+                    "Colores neutros únicamente"
+                ],
+                correct: 1,
+                explanation: "Los colores complementarios (como el azul y naranja) generan el mayor contraste visual entre sí."
+            },
+            {
+                category: "Medio Ambiente",
+                question: "¿Qué fenómeno causa el aumento acelerado de la temperatura global en la Tierra?",
+                options: [
+                    "El efecto invernadero acentuado por la quema de combustibles fósiles",
+                    "El movimiento de rotación de la Tierra",
+                    "La reducción de la luz solar por las nubes",
+                    "El ciclo natural de las mareas"
+                ],
+                correct: 0,
+                explanation: "La acumulación excesiva de gases como el CO2 y el metano atrapa el calor en la atmósfera terrestre."
+            },
+            {
+                category: "Diseño Web",
+                question: "¿Por qué el modo oscuro ('Dark Mode') beneficia el ahorro de energía en pantallas OLED?",
+                options: [
+                    "Porque usa la GPU a menor frecuencia",
+                    "Porque en las pantallas OLED los píxeles negros están completamente apagados",
+                    "Porque reduce la velocidad de internet",
+                    "Porque cambia la resolución del sitio"
+                ],
+                correct: 1,
+                explanation: "En tecnología OLED/AMOLED, los píxeles negros verdaderos no consumen energía al mantenerse apagados."
+            },
+            {
+                category: "Medio Ambiente",
+                question: "¿Cuál de las siguientes es una fuente de energía renovable e inagotable?",
+                options: [
+                    "Gas Natural",
+                    "Carbón Mineral",
+                    "Energía Solar",
+                    "Petróleo"
+                ],
+                correct: 2,
+                explanation: "La energía solar proviene de una radiación continua y no agota los recursos del planeta."
+            },
+            {
+                category: "Teoría del Color",
+                question: "¿Qué es la 'Psicología del Color' en el diseño?",
+                options: [
+                    "Una ley física sobre la refracción de la luz",
+                    "El estudio de cómo los colores influyen en el comportamiento, emociones y percepciones humanas",
+                    "La técnica de mezclar pinturas al óleo",
+                    "Una norma ISO para calibrar monitores"
+                ],
+                correct: 1,
+                explanation: "Ayuda a elegir paletas cromáticas para comunicar marcas, evocar respuestas emocionales y guiar usuarios."
+            },
+            {
+                category: "Medio Ambiente",
+                question: "¿Qué es la biodiversidad?",
+                options: [
+                    "La variedad de vida en la Tierra en todas sus formas (especies, genes y ecosistemas)",
+                    "El número total de parques naturales en un país",
+                    "La cantidad de agua potable en los océanos",
+                    "El estudio exclusivo de las plantas carnívoras"
+                ],
+                correct: 0,
+                explanation: "La biodiversidad abarca la diversidad de especies animales, vegetales, hongos y microorganismos en sus hábitats."
+            },
+            {
+                category: "Diseño Web",
+                question: "En un sitio web sobre sostenibilidad, ¿qué paleta de colores suele transmitir compromiso ecológico?",
+                options: [
+                    "Rojo intenso y negro",
+                    "Verde, tonos tierra (marrón, beige) y azul",
+                    "Magenta, neón y amarillo fosforescente",
+                    "Escala de grises exclusivamente"
+                ],
+                correct: 1,
+                explanation: "Los colores verdes y tierra conectan visual e intuitivamente con la naturaleza, frescura y sostenibilidad."
+            }
+        ];
+
+        // VARIABLES DEL QUIZ
+        let currentQuestion = 0;
+        let score = 0;
+        let selectedOption = null;
+        let timer = null;
+        let secondsElapsed = 0;
+
+        function startQuiz() {
+            document.getElementById('quiz-start').classList.add('hidden');
+            document.getElementById('quiz-body').classList.remove('hidden');
+            currentQuestion = 0;
+            score = 0;
+            secondsElapsed = 0;
+            startTimer();
+            loadQuestion();
+        }
+
+        function startTimer() {
+            clearInterval(timer);
+            timer = setInterval(() => {
+                secondsElapsed++;
+                const mins = Math.floor(secondsElapsed / 60).toString().padStart(2, '0');
+                const secs = (secondsElapsed % 60).toString().padStart(2, '0');
+                document.getElementById('time-display').innerText = `${mins}:${secs}`;
+            }, 1000);
+        }
+
+        function loadQuestion() {
+            const q = questions[currentQuestion];
+            selectedOption = null;
+
+            const progress = ((currentQuestion + 1) / questions.length) * 100;
+            document.getElementById('progress-bar').style.width = `${progress}%`;
+            document.getElementById('question-counter').innerText = `Pregunta ${currentQuestion + 1} de ${questions.length}`;
+            document.getElementById('category-badge').innerText = q.category;
+            document.getElementById('question-text').innerText = q.question;
+
+            const feedbackBox = document.getElementById('feedback-box');
+            feedbackBox.classList.add('hidden');
+
+            const nextBtn = document.getElementById('next-btn');
+            nextBtn.disabled = true;
+            nextBtn.className = "w-full sm:w-auto bg-slate-200 text-slate-400 font-bold py-2.5 px-6 rounded-xl cursor-not-allowed transition-all text-center flex items-center justify-center gap-2 text-sm";
+
+            const optionsContainer = document.getElementById('options-container');
+            optionsContainer.innerHTML = '';
+
+            q.options.forEach((opt, idx) => {
+                const btn = document.createElement('button');
+                btn.className = "w-full text-left p-3 sm:p-3.5 rounded-xl border-2 border-slate-200 hover:border-emerald-500 hover:bg-emerald-50/50 transition-all flex items-center justify-between group text-slate-700 text-xs sm:text-sm font-medium cursor-pointer";
+                btn.onclick = () => selectOption(idx);
+                btn.id = `opt-${idx}`;
+                
+                btn.innerHTML = `
+                    <span class="pointer-events-none">${opt}</span>
+                    <span class="w-5 h-5 rounded-full border-2 border-slate-300 group-hover:border-emerald-500 flex items-center justify-center text-[10px] text-white pointer-events-none shrink-0 ml-2"></span>
+                `;
+                optionsContainer.appendChild(btn);
+            });
+        }
+
+        function selectOption(index) {
+            if (selectedOption !== null) return;
+            selectedOption = index;
+
+            const q = questions[currentQuestion];
+            const isCorrect = (index === q.correct);
+            if (isCorrect) score++;
+
+            q.options.forEach((_, idx) => {
+                const btn = document.getElementById(`opt-${idx}`);
+                btn.onclick = null;
+                btn.classList.remove('hover:border-emerald-500', 'hover:bg-emerald-50/50');
+
+                if (idx === q.correct) {
+                    btn.className = "w-full text-left p-3 sm:p-3.5 rounded-xl border-2 border-emerald-500 bg-emerald-50 text-emerald-900 font-semibold flex items-center justify-between text-xs sm:text-sm";
+                    btn.querySelector('span:last-child').className = "w-5 h-5 rounded-full bg-emerald-500 text-white flex items-center justify-center text-[10px] pointer-events-none shrink-0 ml-2";
+                    btn.querySelector('span:last-child').innerHTML = '<i class="fas fa-check"></i>';
+                } else if (idx === index && !isCorrect) {
+                    btn.className = "w-full text-left p-3 sm:p-3.5 rounded-xl border-2 border-rose-500 bg-rose-50 text-rose-900 font-semibold flex items-center justify-between text-xs sm:text-sm";
+                    btn.querySelector('span:last-child').className = "w-5 h-5 rounded-full bg-rose-500 text-white flex items-center justify-center text-[10px] pointer-events-none shrink-0 ml-2";
+                    btn.querySelector('span:last-child').innerHTML = '<i class="fas fa-times"></i>';
+                } else {
+                    btn.classList.add('opacity-50');
+                }
+            });
+
+            const feedbackBox = document.getElementById('feedback-box');
+            const feedbackTitle = document.getElementById('feedback-title');
+            const feedbackText = document.getElementById('feedback-text');
+
+            feedbackBox.classList.remove('hidden');
+            if (isCorrect) {
+                feedbackBox.className = "p-3.5 rounded-xl mb-4 text-xs sm:text-sm bg-emerald-100/70 border border-emerald-300 text-emerald-900";
+                feedbackTitle.innerHTML = '<i class="fas fa-check-circle text-emerald-600"></i> ¡Correcto!';
+            } else {
+                feedbackBox.className = "p-3.5 rounded-xl mb-4 text-xs sm:text-sm bg-rose-100/70 border border-rose-300 text-rose-900";
+                feedbackTitle.innerHTML = '<i class="fas fa-times-circle text-rose-600"></i> Incorrecto';
+            }
+            feedbackText.innerText = q.explanation;
+
+            const nextBtn = document.getElementById('next-btn');
+            nextBtn.disabled = false;
+            nextBtn.className = "w-full sm:w-auto bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 px-6 rounded-xl shadow-md cursor-pointer transition-all text-center flex items-center justify-center gap-2 text-sm";
+            
+            setTimeout(() => {
+                nextBtn.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }, 100);
+        }
+
+        function nextQuestion() {
+            currentQuestion++;
+            if (currentQuestion < questions.length) {
+                loadQuestion();
+            } else {
+                finishQuiz();
+            }
+        }
+
+        function finishQuiz() {
+            clearInterval(timer);
+            document.getElementById('quiz-body').classList.add('hidden');
+            document.getElementById('quiz-results').classList.remove('hidden');
+
+            const percentage = Math.round((score / questions.length) * 100);
+            const mins = Math.floor(secondsElapsed / 60).toString().padStart(2, '0');
+            const secs = (secondsElapsed % 60).toString().padStart(2, '0');
+
+            document.getElementById('score-text').innerText = `${score}/${questions.length}`;
+            document.getElementById('percentage-text').innerText = `${percentage}%`;
+            document.getElementById('time-taken-text').innerText = `${mins}:${secs}`;
+
+            const iconBg = document.getElementById('result-icon-bg');
+            const icon = document.getElementById('result-icon');
+            const title = document.getElementById('result-title');
+
+            if (percentage >= 80) {
+                iconBg.className = "w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-4 text-3xl bg-emerald-100 text-emerald-600 shadow-inner";
+                icon.className = "fas fa-trophy";
+                title.innerText = "¡Excelente Trabajo!";
+            } else if (percentage >= 50) {
+                iconBg.className = "w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-4 text-3xl bg-amber-100 text-amber-600 shadow-inner";
+                icon.className = "fas fa-medal";
+                title.innerText = "¡Buen Intento!";
+            } else {
+                iconBg.className = "w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-4 text-3xl bg-rose-100 text-rose-600 shadow-inner";
+                icon.className = "fas fa-book-open";
+                title.innerText = "Puedes Mejorar";
+            }
+        }
+
+        function resetQuiz() {
+            document.getElementById('quiz-results').classList.add('hidden');
+            document.getElementById('quiz-start').classList.remove('hidden');
+            document.getElementById('time-display').innerText = "00:00";
+            document.getElementById('progress-bar').style.width = "0%";
+        }
+    </script>
+</body>
+</html>
